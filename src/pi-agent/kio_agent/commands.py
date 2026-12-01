@@ -583,7 +583,18 @@ def _cmd_set_input(cmd: dict, command_id: str | None) -> bool:
     input_name = cmd.get("input", "")
     hex_val = INPUT_MAP.get(input_name)
     if hex_val:
-        subprocess.run(["ddcutil", "setvcp", "60", hex_val], check=False)
+        result = subprocess.run(
+            ["ddcutil", "setvcp", "60", hex_val],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip() or f"exit {result.returncode}"
+            err = f"ddcutil setvcp 60 failed: {detail}"
+            logger.warning("Input switch to %s failed: %s", input_name, err)
+            _report_command("set_input", False, err, command_id=command_id)
+            return False
         logger.info("Input switched to %s (%s)", input_name, hex_val)
         if runtime.agent:
             runtime.agent._current_input = input_name  # prevent monitor from re-reporting this change

@@ -175,6 +175,31 @@ def test_set_input_unknown_reports_failure_only(reports, agent):
     assert reports[0]["message"] == "Unknown input"
 
 
+def test_set_input_ddcutil_failure_reports_failure_only(reports, agent):
+    agent._current_input = "hdmi1"
+    commands.subprocess.run.return_value = MagicMock(returncode=1, stdout="Display not found\n", stderr="")
+    commands.handle_command(_payload("set_input", input="hdmi2"))
+    assert reports == [
+        {
+            "command": "set_input",
+            "success": False,
+            "message": "ddcutil setvcp 60 failed: Display not found",
+            "command_id": "cid-1",
+        }
+    ]
+    assert agent._current_input == "hdmi1"
+    commands.requests.post.assert_not_called()
+
+
+def test_set_input_success_reports_new_input(reports, agent, monkeypatch):
+    monkeypatch.setattr(commands, "get_current_url", MagicMock(return_value="http://x"))
+    commands.subprocess.run.return_value = MagicMock(returncode=0, stdout="", stderr="")
+    commands.handle_command(_payload("set_input", input="hdmi2"))
+    assert agent._current_input == "hdmi2"
+    assert commands.requests.post.call_args.kwargs["json"]["current_input"] == "hdmi2"
+    assert reports == [{"command": "set_input", "success": True, "message": None, "command_id": "cid-1"}]
+
+
 def test_set_brightness_disabled_reports_failure(reports, monkeypatch):
     a = MagicMock()
     a._brightness_enabled = False
