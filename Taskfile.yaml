@@ -18,10 +18,10 @@ vars:
   MQTT_HOST:
     sh: bash -c '. .env 2>/dev/null; echo "${MQTT_HOST:-192.168.1.100}"'
   # Checkout of the private-ops GitOps repo. Production is deployed by ArgoCD from
-  # <PRIVATE_OPS_DIR>/kio/kio; stamp-prd writes the release version there.
+  # <PRIVATE_OPS_DIR>/cluster/apps/home/kio/kio; stamp-prd writes the release version there.
   PRIVATE_OPS_DIR:
     sh: bash -c '. .env 2>/dev/null; echo "${PRIVATE_OPS_DIR:-../private-ops}"'
-  PRD_OVERLAY: "{{.PRIVATE_OPS_DIR}}/kio/kio"
+  PRD_OVERLAY: "{{.PRIVATE_OPS_DIR}}/cluster/apps/home/kio/kio"
 
 
 tasks:
@@ -33,7 +33,7 @@ tasks:
       - kubectl apply -k kubernetes-manifests/envs/dev/
 
   # There is deliberately no apply-prd: production is owned by ArgoCD from the
-  # private-ops repo (kio/kio). Change the version with stamp-prd, commit + push
+  # private-ops repo (cluster/apps/home/kio/kio). Change the version with stamp-prd, commit + push
   # private-ops, and ArgoCD rolls it out (migrate PreSync hook → deployments).
 
   apply-stg:
@@ -607,7 +607,7 @@ tasks:
       - task: stamp-prd
       - |
         echo ""
-        echo "Next: (cd {{.PRIVATE_OPS_DIR}} && git add kio/kio/kustomization.yaml && git commit -m 'chore(kio): release kio v{{.VERSION}}' && git push origin main)"
+        echo "Next: (cd {{.PRIVATE_OPS_DIR}} && git add cluster/apps/home/kio/kio/kustomization.yaml && git commit -m 'chore(kio): release kio v{{.VERSION}}' && git push origin main)"
         echo "ArgoCD then syncs prd (migrate PreSync hook → rollout)."
 
   release-stg:
@@ -711,7 +711,8 @@ tasks:
         s, n_ref = re.subn(r'(kubernetes-manifests/base\?ref=)\S+', rf'\g<1>v{version}', s)
         s, n_tag = re.subn(r'^(\s*newTag:\s*)"?[^"\n]+"?\s*$', rf'\g<1>"{version}"', s, flags=re.M)
         assert n_ref == 1, f"expected 1 base ref, found {n_ref}"
-        assert n_tag == 2, f"expected 2 newTag entries (api + ui), found {n_tag}"
+        n_img = len(re.findall(r'^\s*- name: \S+/kio-(?:api|ui)\s*$', s, flags=re.M))
+        assert n_tag == n_img >= 2, f"expected a newTag for each kio-api/kio-ui image, found {n_tag} for {n_img}"
         path.write_text(s)
         print(f"-> {path} @ v{version}")
         PY

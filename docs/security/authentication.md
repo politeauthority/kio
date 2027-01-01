@@ -89,7 +89,7 @@ Re-running the script is safe — it syncs the redirect URIs, scopes and signing
 on the existing provider — redirect URIs, scopes, grant types, signing key (found through the `kio` application, so a provider that
 was created by hand is updated rather than duplicated).
 
-In production the API config lives in private-ops (`kio/kio/api-configmap-patch.yaml`);
+In production the API config lives in private-ops (`cluster/apps/home/kio/kio/api-configmap-patch.yaml`);
 ArgoCD applies it.
 
 **Who can sign in** is Authentik's job: bind a group or policy to the `kio`
