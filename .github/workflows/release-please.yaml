@@ -25,8 +25,8 @@ run-name: "Release Please — ${{ github.ref_name }}"
 #
 # Repo settings (human-only, see docs/dev/releasing.md):
 #   vars:    HARBOR_USER (robot$real-robot-yo), CICD_VERSION (polite-cicd image tag)
-#   secrets: HARBOR_PASSWORD, PAT (merge release PRs, create tags/releases),
-#            PRIVATE_OPS_TOKEN (contents:write on politeauthority/private-ops),
+#   secrets: HARBOR_PASSWORD, PAT (merge release PRs, create tags/releases,
+#            and contents:write on politeauthority/private-ops),
 #            ARGOCD_KUBECONFIG (base64 kubeconfig able to get/patch the `kio` Application)
 
 on:
@@ -251,7 +251,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: politeauthority/private-ops
-          token: ${{ secrets.PRIVATE_OPS_TOKEN }}
+          token: ${{ secrets.PAT }}      # also has contents:write on private-ops
           path: private-ops
           fetch-depth: 1
 
