@@ -5,11 +5,11 @@
 kio uses a single `VERSION` file at the repo root. Both the API and UI are versioned together and released as a pair. Production images are tagged with the exact version (e.g. `0.1.0`) so any release can be re-deployed or rolled back by name.
 
 ```
-VERSION file  →  kio-api:0.1.0  +  kio-ui:0.1.0  →  Harbor  →  private-ops kio/kio/kustomization.yaml  →  ArgoCD  →  k8s
+VERSION file  →  kio-api:0.1.0  +  kio-ui:0.1.0  →  Harbor  →  private-ops cluster/apps/home/kio/kio/kustomization.yaml  →  ArgoCD  →  k8s
 ```
 
 **Production is GitOps.** The prod overlay does not live in this repo — it is
-`kio/kio/` in the private-ops repo, deployed by ArgoCD. That overlay pulls
+`cluster/apps/home/kio/kio/` in the private-ops repo, deployed by ArgoCD. That overlay pulls
 `kubernetes-manifests/base/` from here at the release tag (`?ref=vX.Y.Z`) and pins the
 image tags to the same version, so a release is "push images + tag, then bump one file
 in private-ops". Nothing is ever `kubectl apply`'d to the `kio` namespace by hand.
@@ -105,7 +105,7 @@ Push to `main`. The `Release Please` workflow (`.github/workflows/release-please
    - **github-release** — *only now* release-please's release phase tags `vX.Y.Z` and
      publishes the GitHub Release (relabelling the PR `autorelease: tagged`).
    - **deploy** — checks out private-ops, `task stamp-prd` (rewrites `?ref=` and both
-     `newTag`s in `kio/kio/kustomization.yaml`), commits `chore(kio): release kio vX.Y.Z`,
+     `newTag`s in `cluster/apps/home/kio/kio/kustomization.yaml`), commits `chore(kio): release kio vX.Y.Z`,
      pushes `main`.
    - **argocd-sync** — `task prd-sync REV=<that commit>`: sets the
      `argocd.argoproj.io/refresh` annotation on the `kio` Application via kubectl
@@ -182,7 +182,7 @@ is a one-file change in private-ops:
 cd ../private-ops
 # From kio: writes ?ref= and both newTags for the target version
 (cd ../kio && task stamp-prd VERSION=0.1.0)
-git add kio/kio/kustomization.yaml
+git add cluster/apps/home/kio/kio/kustomization.yaml
 git commit -m "chore(kio): roll back kio to v0.1.0"
 git push origin main
 ```
@@ -195,7 +195,7 @@ being rolled back added one, run `alembic downgrade <rev>` against the DB first.
 
 ## What gets deployed
 
-The `kustomize build kio/kio` output (in private-ops) includes:
+The `kustomize build cluster/apps/home/kio/kio` output (in private-ops) includes:
 
 - `kio-api` Deployment + Service (FastAPI, port 8000)
 - `kio-ui` Deployment + Service (nginx, port 80)

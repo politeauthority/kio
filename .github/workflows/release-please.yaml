@@ -14,7 +14,7 @@ run-name: "Release Please — ${{ github.ref_name }}"
 # Release, which we defer), and then, in order:
 #   1. build-push       — checkout the PR's merge commit, `task test`, `task ci-build-push`
 #   2. github-release   — release-please's release phase: tag vX.Y.Z + GitHub Release
-#   3. deploy           — stamp private-ops kio/kio (image tags + base ?ref=vX.Y.Z)
+#   3. deploy           — stamp private-ops cluster/apps/home/kio/kio (image tags + base ?ref=vX.Y.Z)
 #   4. argocd-sync      — refresh the ArgoCD app via kubectl and wait for the rollout
 # So a version is only tagged/released once its images exist in Harbor. If build-push
 # fails, nothing is tagged, the PR stays `pending`, and the next push to main retries
@@ -268,7 +268,7 @@ jobs:
           cd private-ops
           git config user.name "kio-ci"
           git config user.email "ci@kio.colfax.int"
-          git add kio/kio/kustomization.yaml
+          git add cluster/apps/home/kio/kio/kustomization.yaml
           git commit -m "chore(kio): release kio v${VERSION}"
           # Retry once on a non-fast-forward (another app's release may have landed).
           git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }
@@ -284,7 +284,7 @@ jobs:
               echo ""
               echo "| 🏷️ Tag | 🐳 Images | 📝 GitOps |"
               echo "| --- | --- | --- |"
-              echo "| \`${{ needs.github-release.outputs.tag_name }}\` | \`kio-api:${VERSION}\` · \`kio-ui:${VERSION}\` | private-ops \`kio/kio\` stamped |"
+              echo "| \`${{ needs.github-release.outputs.tag_name }}\` | \`kio-api:${VERSION}\` · \`kio-ui:${VERSION}\` | private-ops \`cluster/apps/home/kio/kio\` stamped |"
               echo ""
               echo "🔄 **ArgoCD sync** runs next: refresh + wait for the rollout (⚠️ kio-migrate PreSync hook first)."
             else

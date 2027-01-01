@@ -5,7 +5,7 @@ How kio is built, packaged, and deployed today.
 > **Production is release-please + GitOps.** `.github/workflows/release-please.yaml`
 > (self-hosted `kio` ARC runner) turns Conventional Commits on `main` into a version,
 > tag and GitHub Release, builds and pushes the release images, and stamps the version
-> into the private-ops repo's `kio/kio` overlay; **ArgoCD** deploys from there. The prod
+> into the private-ops repo's `cluster/apps/home/kio/kio` overlay; **ArgoCD** deploys from there. The prod
 > overlay is not in this repo and no `bump:*` tasks exist — see
 > [releasing.md](releasing.md). Dev and staging are still driven from a developer machine
 > through [`task`](https://taskfile.dev) targets in the repo-root `Taskfile.yaml`
@@ -50,7 +50,7 @@ few build flags differ.
    `kustomization.yaml` (prod/stg only; dev uses a fixed rolling tag).
 5. **Apply** — dev/stg: `kubectl apply -k kubernetes-manifests/envs/<env>/`, which
    applies the Deployments, Services, routes, SealedSecret, and the `kio-migrate` Job.
-   **Prod: no apply.** The stamp lands in private-ops (`kio/kio/kustomization.yaml`,
+   **Prod: no apply.** The stamp lands in private-ops (`cluster/apps/home/kio/kio/kustomization.yaml`,
    which also pins `kubernetes-manifests/base` to the release tag via `?ref=`) and
    ArgoCD syncs it, running `kio-migrate` as a PreSync hook first.
 6. **Rollout** — dev/stg: `kubectl rollout restart` + `rollout status` until both
