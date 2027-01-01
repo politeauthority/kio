@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.3](https://github.com/politeauthority/kio/compare/v0.9.2...v0.9.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **agent:** report a failed input switch as failed ([#109](https://github.com/politeauthority/kio/issues/109)) ([157a579](https://github.com/politeauthority/kio/commit/157a579ab4ee34f569bbb22d440f264cc35e7a2f))
+* **k8s:** drop ttlSecondsAfterFinished from the kio-migrate PreSync hook ([#85](https://github.com/politeauthority/kio/issues/85)) ([d4572a0](https://github.com/politeauthority/kio/commit/d4572a0831d4de65033c0753a812fc6c56eae052))
+* **pi-agent:** hide the mouse cursor under Wayland ([#108](https://github.com/politeauthority/kio/issues/108)) ([ecb07dd](https://github.com/politeauthority/kio/commit/ecb07dd87d2431675cd1189227be22a2267ef6a3))
+* **release:** write the release version to the overlay's current path ([#112](https://github.com/politeauthority/kio/issues/112)) ([cd0c48a](https://github.com/politeauthority/kio/commit/cd0c48a5358b7006a323c8c394f650172dd0d7b8))
+
+
+### Dependencies
+
+* update dependencies and fix security alerts ([#111](https://github.com/politeauthority/kio/issues/111)) ([fb7e512](https://github.com/politeauthority/kio/commit/fb7e512750a05b125b9aa33a9625fc86a77b00c4))
+
 ## [0.9.2](https://github.com/politeauthority/kio/compare/v0.9.1...v0.9.2) (2026-08-29)
 
 
